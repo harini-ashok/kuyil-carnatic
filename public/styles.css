@@ -250,3 +250,30 @@ body{margin:0}
 .part{font-family:var(--f-display);font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);text-align:center;margin:28px 0 -4px}
 .part::before,.part::after{content:"";display:inline-block;width:36px;height:2px;background:var(--line);vertical-align:middle;margin:0 10px}
 .coming{margin:6px 0 0;padding-left:18px;font-size:15px}
+
+/* ============ PRACTICE: SING & CHECK, TWIN SWARAS ============ */
+.prtools{gap:6px}
+.scnotes{max-height:156px;overflow:auto;padding:2px}
+.stgt{color:inherit;font:inherit;font-size:19px}
+.stgt.fix{border-color:var(--marigold);background:color-mix(in oklab,var(--marigold) 22%,var(--surface))}
+.stgt.miss{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.stgt.ok.now,.stgt.fix.now,.stgt.miss.now{outline:3px solid var(--peacock);outline-offset:1px}
+.ladder{position:relative;display:grid;grid-template-columns:repeat(13,1fr);gap:2px;padding:6px 0 18px}
+.ladder .lc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border-radius:9px;background:var(--surface-2);font-family:var(--f-display);font-size:14px;line-height:1.05;color:var(--ink-soft)}
+.ladder .lc b{font-weight:700}
+.ladder .lc small{font-size:10px;opacity:.75}
+.ladder .lc.hi{background:color-mix(in oklab,var(--lotus) 22%,var(--surface));color:var(--ink)}
+.ladder .lc.tgt{background:var(--good-bg);color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
+.ladder .ldot{position:absolute;bottom:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--kumkum);border:3px solid var(--surface);transition:left .08s linear}
+.ladder .ldot.good{background:var(--parrot)}
+.screport{display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--line);padding-top:12px}
+.screport h4,.twquiz h4{margin:0;font-size:17px}
+.screport ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.linkbtn.inl{display:inline;padding:0 2px;font-size:inherit;color:var(--peacock)}
+.twins{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+@media (max-width:520px){.twins{grid-template-columns:1fr}}
+.twin{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.twin p{margin:0}
+.twquiz{display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--line);padding-top:12px}
+.twopt{justify-content:center;min-width:88px;font-family:var(--f-display);font-size:20px}
+.opt.x{opacity:.5}

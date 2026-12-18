@@ -5,6 +5,9 @@ A Duolingo-style course in Carnatic music. Lessons follow *Sadhakam: Carnatic Mu
 - Listening quizzes, tile puzzles, "echo" rounds on swara pads, thala tapping and sing-alongs with live notation
 - **Singing check**: the browser listens through the microphone, detects your pitch against your sruthi and fills a ring when you hold each swara in tune (any octave counts)
 - Practice room with swara pads, a swara tuner, tanpura drone and every exercise ready to sing along with
+- **Sing & check**: sing any exercise (one swara at a time, or in tempo with clicks); Kuyil records the take, marks each swara and tells you what to fix, and you can tap a swara to hear Kuyil's note followed by yours
+- **Twin swaras**: hear, ear-test and sing R1/R2, G2/G3, M1/M2, D1/D2 and N2/N3 on a swara ladder that shows where your voice lands
+- Any lesson can be started early ("jump ahead"); the path still marks where you are
 - Accounts (username + password) with XP, stars and streak saved per user
 
 ## How it's built
