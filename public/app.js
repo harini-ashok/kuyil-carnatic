@@ -144,7 +144,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.rando
 
 /* ============ APP ============ */
 let view='boot',tab='learn',openNode=null,L=null;
-function render(){stopAll();stopMic();if(view==='auth')renderAuth();else if(view==='home')renderHome();else if(view==='lesson')renderEx();else if(view==='done')renderDone()}
+function render(){stopAll();scStop();stopTake();stopMic();if(view==='auth')renderAuth();else if(view==='home')renderHome();else if(view==='lesson')renderEx();else if(view==='done')renderDone()}
 function topBar(){
  return `<header class="top"><div class="brand">${kuyil()}<span>Kuyil</span></div>
   <span class="stat streak" title="Day streak">${I.diya}${liveStreak()}</span>
@@ -164,10 +164,10 @@ function renderHome(){
    u.lessons.forEach((l,li)=>{const idx=gi++,st=lessonState(idx),off=offs[idx%8];
     const stars=S.done[l.id]||0;
     html+=`<div style="transform:translateX(${off}px);display:flex;flex-direction:column;align-items:center">
-     <button class="node ${st==='locked'?'locked':''} ${st==='current'?'current':''}" data-node="${idx}" aria-label="${esc(l.title)}${st==='locked'?' (locked)':''}">
-     ${st==='current'?'<span class="startbub">Start</span>':''}${st==='done'?I.check:st==='locked'?I.lock:I.star}
+     <button class="node ${st==='locked'?'locked':''} ${st==='current'?'current':''}" data-node="${idx}" aria-label="${esc(l.title)}${st==='locked'?' (ahead)':''}">
+     ${st==='current'?'<span class="startbub">Start</span>':''}${st==='done'?I.check:I.star}
      ${st==='done'?`<span class="stars">${[1,2,3].map(k=>`<span style="opacity:${k<=stars?1:.25}">${I.star}</span>`).join('')}</span>`:''}</button></div>`;
-    if(openNode===idx){html+=`<div class="pop"><h3>${esc(l.title)}</h3><p>${st==='locked'?'Finish the lessons before this one to unlock it.':`Lesson ${li+1} of ${u.lessons.length} · ${l.ex.length} steps`}</p>${st==='locked'?'':`<button class="btn wide" data-start="${idx}">${st==='done'?'Practise again +5 XP':'Start +10 XP'}</button>`}</div>`}
+    if(openNode===idx){html+=`<div class="pop"><h3>${esc(l.title)}</h3><p>Lesson ${li+1} of ${u.lessons.length} · ${l.ex.length} steps${st==='locked'?'. This is ahead of where you are, but you can jump straight in.':''}</p><button class="btn wide" data-start="${idx}">${st==='done'?'Practise again +5 XP':st==='locked'?'Jump ahead +10 XP':'Start +10 XP'}</button></div>`}
    });
    html+='</div></section>'});
   html+=`<div class="finale">${kuyil('wow')}<div><b>Still to come from the book</b><ul class="coming">${COMING.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div></div>
@@ -368,27 +368,36 @@ const LIBRARY=[
  ...Object.keys(BOOK.alankara).map(k=>({label:`${THALAS[ALANKARA_THALA[k]].name} alankaram`,seq:ex('alankara',k),thala:ALANKARA_THALA[k],raga:'mmg'})),
  ...GEETHAM_LIB,
  ...Object.entries(RAGAS).map(([k,r])=>({label:`${r.name} arohana & avarohana`,seq:`${r.aro} ${r.ava}`,thala:'adi',raga:k}))];
-let prRaga='mmg',prLib=0;
+let prRaga='mmg',prLib=0,prTool='check';
+const PR_TOOLS=[['check','Sing & check'],['twins','Twin swaras'],['pads','Pads & tuner'],['library','Sing-along']];
 function practiceHTML(){
- const r=RAGAS[prRaga],pads=["P.","D.","N.",...P_MID,"R'","G'"].map(s=>parse(s)[0]).filter(t=>r.semi[t.sw]!==undefined);
- const it=LIBRARY[prLib];
- return `<div style="display:flex;flex-direction:column;gap:14px;padding-bottom:30px">
-  <div class="card"><h3>Swara pads</h3><p class="sub">Play freely. Turn on the tanpura and find each swara against the drone.</p>
+ let body='';
+ if(prTool==='check')body=checkHTML();
+ else if(prTool==='twins')body=twinsHTML();
+ else if(prTool==='pads'){const r=RAGAS[prRaga],pads=["P.","D.","N.",...P_MID,"R'","G'"].map(s=>parse(s)[0]).filter(t=>r.semi[t.sw]!==undefined);
+  body=`<div class="card"><h3>Swara pads</h3><p class="sub">Play freely. Turn on the tanpura and find each swara against the drone.</p>
    <label class="muted" for="prRaga" style="display:flex;gap:8px;align-items:center">Raga <select id="prRaga">${Object.entries(RAGAS).map(([k,v])=>`<option value="${k}" ${k===prRaga?'selected':''}>${v.name}</option>`).join('')}</select></label>
    <div class="pads" id="prPads">${pads.map((p,i)=>`<button class="pad" style="--h:${SW_HUE[p.sw]}" data-pp="${i}">${swHTML(p)}<small>${SW_SHORT[p.sw]}</small></button>`).join('')}</div>
    <div class="row"><button class="playbtn" data-drone aria-pressed="${S.drone}">${I.drone} Tanpura</button><span class="muted">Sruthi: ${S.pitch==="mine"&&S.saHz?Math.round(S.saHz)+" Hz (your Sa)":S.pitch}</span></div></div>
   <div class="card"><h3>Swara tuner</h3><p class="sub">Sing any note and Kuyil shows which swara it is, against your sruthi.</p>
-   ${tunerHTML()}</div>
-  <div class="card" id="prPlayer"><h3>Sing-along library</h3><p class="sub">Every exercise from the lessons, ready to sing with.</p>
+   ${tunerHTML()}</div>`}
+ else{const it=LIBRARY[prLib];
+  body=`<div class="card" id="prPlayer"><h3>Sing-along library</h3><p class="sub">Every exercise from the lessons, ready to sing with.</p>
    <label class="muted" for="prLib" style="display:flex;gap:8px;align-items:center">Exercise <select id="prLib">${LIBRARY.map((x,i)=>`<option value="${i}" ${i===prLib?'selected':''}>${esc(x.label)}</option>`).join('')}</select></label>
-   ${playerHTML(it)}</div></div>`}
+   ${playerHTML(it)}</div>`}
+ return `<div style="display:flex;flex-direction:column;gap:14px;padding-bottom:30px">
+  <div class="row prtools" role="group" aria-label="Practice tools">${PR_TOOLS.map(([k,l])=>`<button class="chip" data-prt="${k}" aria-pressed="${k===prTool}">${l}</button>`).join('')}</div>
+  ${body}</div>`}
 function bindPractice(){
- const r=RAGAS[prRaga],pads=["P.","D.","N.",...P_MID,"R'","G'"].map(s=>parse(s)[0]).filter(t=>r.semi[t.sw]!==undefined);
- $('#prRaga').onchange=e=>{prRaga=e.target.value;renderHome()};
- bindTuner();
- $('#prLib').onchange=e=>{prLib=+e.target.value;renderHome()};
- document.querySelectorAll('[data-pp]').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();tapNote(pads[+b.dataset.pp],prRaga)});
- document.querySelectorAll('.card [data-drone]').forEach(b=>b.onclick=()=>setDrone(!S.drone));
+ document.querySelectorAll('[data-prt]').forEach(b=>b.onclick=()=>{prTool=b.dataset.prt;render()});
+ if(prTool==='check')return bindCheck();
+ if(prTool==='twins')return bindTwins();
+ if(prTool==='pads'){const r=RAGAS[prRaga],pads=["P.","D.","N.",...P_MID,"R'","G'"].map(s=>parse(s)[0]).filter(t=>r.semi[t.sw]!==undefined);
+  $('#prRaga').onchange=e=>{prRaga=e.target.value;render()};
+  bindTuner();
+  document.querySelectorAll('[data-pp]').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();tapNote(pads[+b.dataset.pp],prRaga)});
+  document.querySelectorAll('.card [data-drone]').forEach(b=>b.onclick=()=>setDrone(!S.drone));return}
+ $('#prLib').onchange=e=>{prLib=+e.target.value;render()};
  bindPlayer(LIBRARY[prLib],null,$('#prPlayer'))}
 
 /* ============ CONFETTI ============ */
